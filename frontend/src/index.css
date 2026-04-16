@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Màu nền tối mặc định của Trello */
+body {
+  background-color: #1d2125; 
+  color: white;
+}

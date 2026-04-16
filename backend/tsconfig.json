@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",        // Dòng này là "chìa khóa" ép nó dùng luật cũ, không bị lỗi ESM nữa
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,     // Cho phép import thư viện dễ dàng hơn
+    "strict": true,
+    "skipLibCheck": true
+  }
+}
