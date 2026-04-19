@@ -109,7 +109,7 @@ export default function Card({ card, onDragStart, onDragEnd, onDoubleClick, onTo
             onMouseDown={e => e.stopPropagation()}
           />
         ) : (
-          <span className={`transition-all duration-300 leading-snug mt-0.5 ml-1 ${card.isCompleted ? 'text-gray-400 line-through' : 'text-gray-200'}`}>
+          <span className={`transition-all duration-300 leading-snug mt-0.5 ml-1 ${card.isCompleted ? 'text-gray-400' : 'text-gray-200'}`}>
             {card.title}
           </span>
         )}

@@ -902,10 +902,37 @@ const handleUpdateBoardTitle = async () => {
   const fetchBoards = async () => {
     try { const res = await fetch('http://localhost:5000/api/boards'); if (res.ok) setBoards(await res.json()); } catch (e) { }
   };
-  const handleOpenBoard = async (board: IBoard) => {
-    setActiveBoard(board); setCurrentView('board');
-    try { const res = await fetch(`http://localhost:5000/api/cards/${board._id}`); if (res.ok) setCards(await res.json()); } catch (e) { }
+  
+const handleOpenBoard = async (board: IBoard) => {
+    setActiveBoard(board); 
+    setCurrentView('board');
+
+    try {
+      // 1. TẢI DANH SÁCH (Sử dụng đúng đường dẫn /api/lists/ID)
+      const listsRes = await fetch(`http://localhost:5000/api/lists/${board._id}`);
+      if (listsRes.ok) {
+        const boardLists = await listsRes.json();
+        
+        // Chuyển đổi _id của MongoDB thành id cho React hiển thị
+        const formattedLists = boardLists.map((l: any) => ({
+          id: l._id || l.id,
+          title: l.title,
+          color: l.color,
+          isCollapsed: l.isCollapsed
+        }));
+        setCustomLists(formattedLists); 
+      }
+
+      // 2. TẢI THẺ BÀI (Sử dụng đúng đường dẫn bạn đã test thành công)
+      const cardsRes = await fetch(`http://localhost:5000/api/cards/${board._id}`);
+      if (cardsRes.ok) {
+        setCards(await cardsRes.json());
+      }
+    } catch (e) { 
+      console.error("Lỗi tải dữ liệu bảng:", e);
+    }
   };
+
   const handleCreateCard = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && newCardTitle.trim() !== '' && activeBoard) {
       try {
@@ -1204,14 +1231,13 @@ const handleDragStart = (e: React.DragEvent, cardId: string) => {
         {/* ========================================== */}
         <div className="h-12 bg-[#161a1d] border-b border-gray-700 flex justify-between items-center px-4 flex-shrink-0 z-20">
            <div className="flex items-center gap-4">
-              <div className="font-bold text-xl text-white tracking-wider flex items-center gap-1 opacity-90 hover:opacity-100 cursor-pointer">
-                 <span className="bg-blue-600 p-1 rounded text-sm leading-none">📊</span> Trello
+              <div onClick={() => setCurrentView('home')} className="font-bold text-xl text-white tracking-wider flex items-center gap-1 opacity-90 hover:opacity-100 cursor-pointer">
+                 <button className="bg-blue/30 p-1 rounded text-sm leading-none">📊 Trello</button> 
               </div>
            </div>
            
-           <div className="flex items-center gap-3">
-              <input type="text" placeholder="Tìm kiếm" className="bg-[#22272b] border border-gray-600 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500 transition w-64" />
-              <button onClick={() => setCurrentView('home')} className="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-sm text-white font-medium transition">Trang chủ</button>
+           <div className="flex items-center gap-154.5">
+              <input type="text" placeholder="Tìm kiếm" className="bg-[#22272b] border border-gray-600 rounded px-5 py-1.5 text-sm focus:outline-none focus:border-blue-500 transition w-150" />
               <div className="w-8 h-8 rounded-full bg-green-700 flex items-center justify-center text-white font-bold text-sm cursor-pointer shadow-md">KT</div>
            </div>
         </div>
@@ -1405,7 +1431,7 @@ const handleDragStart = (e: React.DragEvent, cardId: string) => {
                  <select 
                    value={boardView} 
                    onChange={(e) => setBoardView(e.target.value as any)}
-                   className="bg-blue bg-opacity-20 hover:bg-opacity-30 px-3 py-1.5 rounded text-sm font-semibold flex items-center gap-2 transition appearance-none cursor-pointer outline-none text-white font-bold"
+                   className="bg-blue bg-opacity-20 hover:bg-opacity-30 px-6 py-1.5 rounded text-sm font-semibold flex items-center gap-2 transition appearance-none cursor-pointer outline-none text-white font-bold"
                  >
                    <option value="kanban" className="bg-[#282e33] text-white">📊 Dạng Bảng (Kanban)</option>
                    <option value="table" className="bg-[#282e33] text-white">🗄️ Dạng Bảng (Table)</option>
@@ -1419,9 +1445,9 @@ const handleDragStart = (e: React.DragEvent, cardId: string) => {
 
             <div className="flex items-center gap-2 pr-2">
                <button className="hover:bg-white hover:bg-opacity-20 px-3 py-1.5 rounded text-sm font-medium transition flex items-center gap-1">🚀 Power-up</button>
+                <span className="w-[1px] h-4 bg-gray-400 opacity-50 mx-1"></span>
+
                <button className="hover:bg-white hover:bg-opacity-20 px-3 py-1.5 rounded text-sm font-medium transition flex items-center gap-1">⚡ Tự động hóa</button>
-               <span className="w-[1px] h-4 bg-gray-400 opacity-50 mx-1"></span>
-               <button onClick={() => setCurrentView('home')} className="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-1.5 rounded text-sm font-bold transition ml-2 shadow-sm">Trang chủ</button>
             </div>
           </div>
 
@@ -1722,7 +1748,7 @@ const handleDragStart = (e: React.DragEvent, cardId: string) => {
                           <div onClick={(e) => { e.stopPropagation(); toggleMainCardComplete(card); }} className={`w-4 h-4 flex-shrink-0 rounded-sm border flex items-center justify-center transition ${card.isCompleted ? 'bg-green-500 border-green-500' : 'border-gray-400 hover:bg-gray-700'}`}>
                              {card.isCompleted && <span className="text-[10px] text-white">✔</span>}
                           </div>
-                          <span className={card.isCompleted ? 'line-through text-gray-500' : ''}>{card.title}</span>
+                          <span className={card.isCompleted ? ' text-gray-500' : ''}>{card.title}</span>
                        </div>
 
                        {/* Cột 2: Tên Danh sách */}

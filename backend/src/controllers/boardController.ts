@@ -42,7 +42,7 @@ export const updateBoard = async (req: Request, res: Response) => {
     const updatedBoard = await Board.findByIdAndUpdate(
       req.params.id, 
       req.body, // Sẽ nhận { title: "Tên mới" }
-      { new: true }
+      { returnDocument: 'after' }
     );
     res.status(200).json(updatedBoard);
   } catch (error) {
